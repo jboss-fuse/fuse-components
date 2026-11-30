@@ -16,7 +16,7 @@
 	<parent>
 		<groupId>org.fusesource</groupId>
 		<artifactId>camel-sap-parent</artifactId>
-		<version>4.18.5-SNAPSHOT</version>
+		<version>4.18.6-SNAPSHOT</version>
 	</parent>
 
 	<artifactId>camel-sap</artifactId>
@@ -388,14 +388,14 @@
 			<id>it</id>
 			<properties>
 				<!-- SAP Instance Configuration Configuration Parameters -->
-				<!-- *** Please enter the connection property values for your SAP Instance *** -->
+				<!-- Set SAP_JCO_USERNAME and SAP_JCO_PASSWORD for the opt-in integration tests. -->
 				<jco.client.ashost>10.0.15.218</jco.client.ashost>
 				<jco.client.sysnr>01</jco.client.sysnr>
 				<jco.client.client>000</jco.client.client>
 				<jco.client.gwhost>10.0.15.218</jco.client.gwhost>
 				<jco.client.gwserv>3301</jco.client.gwserv>
-				<jco.client.user>DEVELOPER</jco.client.user>
-				<jco.client.passwd>R3dh4tsap</jco.client.passwd>
+				<jco.client.user>${env.SAP_JCO_USERNAME}</jco.client.user>
+				<jco.client.passwd>${env.SAP_JCO_PASSWORD}</jco.client.passwd>
 			</properties>
 			<build>
 				<testResources>
