@@ -78,6 +78,8 @@ public class Util {
 
 	private static final SimpleDateFormat sapTimeFormat = new SimpleDateFormat("HHmmss");
 
+	private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
+
 	public static synchronized Date convertSapDateStringToDate(String sapDateString) {
 		try {
 			return sapDateFormat.parse(sapDateString);
@@ -842,8 +844,6 @@ public class Util {
 	 * @return the percent-encoded segment, or {@code null} if {@code segment} was {@code null}
 	 * @see #percentDecodeNamespaceSegment(String)
 	 */
-	private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
-
 	protected static String percentEncodeNamespaceSegment(String segment) {
 		if (segment == null) {
 			return null;
