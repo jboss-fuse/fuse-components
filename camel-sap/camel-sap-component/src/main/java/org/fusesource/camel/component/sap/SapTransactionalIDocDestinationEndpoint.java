@@ -46,8 +46,8 @@ public class SapTransactionalIDocDestinationEndpoint extends SapIDocDestinationE
 
 	public Document createDocument() throws Exception {
 		try {
-            IDocRepository repository = getIDocRepository();
-            return IDocUtil.createDocument(repository, resolveNamespaceKey(repository), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
+			IDocRepository repository = getIDocRepository();
+			return IDocUtil.createDocument(repository, resolveNamespaceKey(repository), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
 		} catch (Exception e) {
 			throw new Exception("Failed to get Document from endpoint", e);
 		}

@@ -54,8 +54,8 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 	@UriParam(name = "stateful", description = "When true, specifies that this endpoint will initiate an SAP stateful session", defaultValue = "false")
 	protected boolean stateful;
 
-    @UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the request/response messages it creates using the configured destination name, instead of the live SAP system identity reported by the connected JCo repository", defaultValue = "false")
-    protected boolean useDestinationNameForNamespace;
+	@UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the request/response messages it creates using the configured destination name, instead of the live SAP system identity reported by the connected JCo repository", defaultValue = "false")
+	protected boolean useDestinationNameForNamespace;
 
 	protected JCoDestination destination;
 	
@@ -110,19 +110,30 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 		this.stateful = stateful;
 	}
 
-    public boolean isUseDestinationNameForNamespace() {
-        return useDestinationNameForNamespace;
-    }
+	public boolean isUseDestinationNameForNamespace() {
+		return useDestinationNameForNamespace;
+	}
 
-    public void setUseDestinationNameForNamespace(boolean useDestinationNameForNamespace) {
-        this.useDestinationNameForNamespace = useDestinationNameForNamespace;
-    }
+	public void setUseDestinationNameForNamespace(boolean useDestinationNameForNamespace) {
+		this.useDestinationNameForNamespace = useDestinationNameForNamespace;
+	}
 
-    public Structure createRequest() throws Exception {
-        JCoRepository repository = getDestination().getRepository();
-        String namespaceKey = isUseDestinationNameForNamespace() ? getDestinationName() : repository.getName();
-        return RfcUtil.getRequest(repository, namespaceKey, getRfcName());
-    }
+	public Structure createRequest() throws Exception {
+		JCoRepository repository = getDestination().getRepository();
+		return RfcUtil.getRequest(repository, resolveNamespaceKey(repository), getRfcName());
+	}
+
+	/**
+	 * Returns the value to namespace messages built from <code>repository</code>
+	 * with: the configured destination name if
+	 * {@link #isUseDestinationNameForNamespace()}, otherwise
+	 * <code>repository</code>'s own (live, JCo-reported) name. Used for both
+	 * the request this endpoint builds and, by producers, the response for
+	 * the same exchange -- see {@code SapSynchronousRfcProducer}.
+	 */
+	protected String resolveNamespaceKey(JCoRepository repository) {
+		return isUseDestinationNameForNamespace() ? getDestinationName() : repository.getName();
+	}
 
 	protected JCoDestination getDestination() {
 		if (destination == null) {

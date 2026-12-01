@@ -60,8 +60,8 @@ public class SapQueuedIDocListDestinationEndpoint extends SapIDocDestinationEndp
 
 	public DocumentList createDocumentList() throws Exception {
 		try {
-            IDocRepository repository = getIDocRepository();
-            return IDocUtil.createDocumentList(repository, resolveNamespaceKey(repository), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
+			IDocRepository repository = getIDocRepository();
+			return IDocUtil.createDocumentList(repository, resolveNamespaceKey(repository), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
 		} catch (Exception e) {
 			throw new Exception("Failed to get Document List from endpoint", e);
 		}

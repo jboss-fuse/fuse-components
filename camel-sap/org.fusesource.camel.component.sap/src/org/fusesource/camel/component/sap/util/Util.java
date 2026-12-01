@@ -811,79 +811,101 @@ public class Util {
 		return name;
 	}
 
-    /**
-     * Percent-encodes {@code segment} (RFC 3986) so it is safe to splice into a
-     * namespace URI. {@code segment} is typically a live, SAP/JCo-reported
-     * repository name rather than operator-configured input, so it is not
-     * guaranteed to only contain characters legal in a URI (e.g. since SAP JCo
-     * 3.1.14, a repository name can be {@code "<SID>|<installation-number>"}).
-     * Pass the decoded, unescaped value in; every byte outside the RFC 3986
-     * unreserved ({@code ALPHA / DIGIT / "-" / "." / "_" / "~"}) and reserved
-     * ({@code gen-delims / sub-delims}) sets, including non-ASCII bytes and a
-     * literal {@code %}, is escaped. {@link java.net.URLEncoder} is not used
-     * here: it implements {@code application/x-www-form-urlencoded} (e.g. turns
-     * a space into {@code +}), not RFC 3986 segment encoding.
-     *
-     * @param segment the raw, unencoded namespace segment, or {@code null}
-     * @return the percent-encoded segment, or {@code null} if {@code segment} was {@code null}
-     * @see #percentDecodeNamespaceSegment(String)
-     */
-    protected static String percentEncodeNamespaceSegment(String segment) {
-        if (segment == null) {
-            return null;
-        }
-        byte[] bytes = segment.getBytes(StandardCharsets.UTF_8);
-        StringBuilder encoded = new StringBuilder(bytes.length);
-        for (byte b : bytes) {
-            int c = b & 0xFF;
-            if (isRfc3986UnreservedOrReserved(c)) {
-                encoded.append((char) c);
-            } else {
-                encoded.append('%').append(String.format("%02X", c));
-            }
-        }
-        return encoded.toString();
-    }
+	/**
+	 * Percent-encodes {@code segment} (RFC 3986 {@code pchar}) so it is safe
+	 * to splice into a namespace URI as a single path segment. {@code segment}
+	 * is either a live, SAP/JCo-reported repository name, or, since
+	 * {@code useDestinationNameForNamespace} was added, an arbitrary,
+	 * unvalidated, operator-configured destination name -- neither is
+	 * guaranteed to only contain characters legal in a URI path segment (e.g.
+	 * since SAP JCo 3.1.14 a repository name can be
+	 * {@code "<SID>|<installation-number>"}; an operator-chosen destination
+	 * name could contain anything, including {@code "/"}).
+	 * <p>
+	 * Pass the decoded, unescaped value in; every byte outside the RFC 3986
+	 * unreserved ({@code ALPHA / DIGIT / "-" / "." / "_" / "~"}) set and the
+	 * {@code pchar} production's {@code sub-delims / ":" / "@"} is escaped.
+	 * This is deliberately narrower than "unreserved or reserved": {@code "/"},
+	 * {@code "?"} and {@code "#"} are reserved at the whole-URI level, but
+	 * {@code pchar} -- the grammar for what one path segment may contain --
+	 * excludes them, because they are themselves segment/query/fragment
+	 * delimiters. Passing them through unescaped here would silently
+	 * desynchronize any fixed-position parser that later splits the namespace
+	 * back into segments (see {@code IDocUtil.IDocID(String)}, which parses
+	 * the namespace with {@code uri.split("/", 6)}): an embedded,
+	 * unescaped {@code "/"} shifts every subsequent field over by one.
+	 * {@link java.net.URLEncoder} is not used here: it implements
+	 * {@code application/x-www-form-urlencoded} (e.g. turns a space into
+	 * {@code +}), not RFC 3986 encoding.
+	 *
+	 * @param segment the raw, unencoded namespace segment, or {@code null}
+	 * @return the percent-encoded segment, or {@code null} if {@code segment} was {@code null}
+	 * @see #percentDecodeNamespaceSegment(String)
+	 */
+	protected static String percentEncodeNamespaceSegment(String segment) {
+		if (segment == null) {
+			return null;
+		}
+		byte[] bytes = segment.getBytes(StandardCharsets.UTF_8);
+		StringBuilder encoded = new StringBuilder(bytes.length);
+		for (byte b : bytes) {
+			int c = b & 0xFF;
+			if (isRfc3986PathSegmentCharacter(c)) {
+				encoded.append((char) c);
+			} else {
+				encoded.append('%').append(String.format("%02X", c));
+			}
+		}
+		return encoded.toString();
+	}
 
-    /**
-     * Inverse of {@link #percentEncodeNamespaceSegment(String)}: decodes a
-     * namespace segment that was previously percent-encoded back to its raw
-     * value, so it can be compared against a live value (e.g. a
-     * {@code JCoRepository}/{@code IDocRepository} name) that was never encoded
-     * in the first place.
-     *
-     * @param segment the percent-encoded namespace segment, or {@code null}
-     * @return the decoded segment, or {@code null} if {@code segment} was {@code null}
-     */
-    protected static String percentDecodeNamespaceSegment(String segment) {
-        if (segment == null) {
-            return null;
-        }
-        ByteArrayOutputStream decoded = new ByteArrayOutputStream(segment.length());
-        for (int i = 0; i < segment.length(); i++) {
-            char c = segment.charAt(i);
-            if (c == '%' && i + 2 < segment.length()) {
-                decoded.write(Integer.parseInt(segment.substring(i + 1, i + 3), 16));
-                i += 2;
-            } else {
-                decoded.write(c);
-            }
-        }
-        return new String(decoded.toByteArray(), StandardCharsets.UTF_8);
-    }
+	/**
+	 * Inverse of {@link #percentEncodeNamespaceSegment(String)}: decodes a
+	 * namespace segment that was previously percent-encoded back to its raw
+	 * value, so it can be compared against a live value (e.g. a
+	 * {@code JCoRepository}/{@code IDocRepository} name) that was never encoded
+	 * in the first place.
+	 *
+	 * @param segment the percent-encoded namespace segment, or {@code null}
+	 * @return the decoded segment, or {@code null} if {@code segment} was {@code null}
+	 */
+	protected static String percentDecodeNamespaceSegment(String segment) {
+		if (segment == null) {
+			return null;
+		}
+		ByteArrayOutputStream decoded = new ByteArrayOutputStream(segment.length());
+		for (int i = 0; i < segment.length(); i++) {
+			char c = segment.charAt(i);
+			if (c == '%' && i + 2 < segment.length()) {
+				decoded.write(Integer.parseInt(segment.substring(i + 1, i + 3), 16));
+				i += 2;
+			} else {
+				decoded.write(c);
+			}
+		}
+		return new String(decoded.toByteArray(), StandardCharsets.UTF_8);
+	}
 
-    private static boolean isRfc3986UnreservedOrReserved(int c) {
-        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
-                || c == '-' || c == '.' || c == '_' || c == '~') {
-            return true;
-        }
-        switch (c) {
-            case ':': case '/': case '?': case '#': case '[': case ']': case '@':
-            case '!': case '$': case '&': case '\'': case '(': case ')':
-            case '*': case '+': case ',': case ';': case '=':
-                return true;
-            default:
-                return false;
-        }
-    }
+	/**
+	 * Tests whether {@code c} is legal, unescaped, in an RFC 3986 {@code pchar}
+	 * (i.e. within a single URI path segment): {@code unreserved / sub-delims /
+	 * ":" / "@"}. Deliberately excludes {@code "/" "?" "#" "[" "]"} -- legal
+	 * elsewhere in a URI, but each a delimiter that ends a path segment (or, for
+	 * {@code "[" "]"}, is reserved for an IPv6 host) and so unsafe to leave
+	 * unescaped inside one.
+	 */
+	private static boolean isRfc3986PathSegmentCharacter(int c) {
+		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+				|| c == '-' || c == '.' || c == '_' || c == '~') {
+			return true;
+		}
+		switch (c) {
+			case ':': case '@':
+			case '!': case '$': case '&': case '\'': case '(': case ')':
+			case '*': case '+': case ',': case ';': case '=':
+				return true;
+			default:
+				return false;
+		}
+	}
 }
