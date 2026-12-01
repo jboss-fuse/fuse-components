@@ -420,7 +420,12 @@ public class RfcUtil extends Util {
 	 * built <code>request</code> with a given namespace (e.g. via
 	 * <code>SapRfcDestinationEndpoint.createRequest()</code> with
 	 * <code>useDestinationNameForNamespace</code> enabled) gets a response
-	 * namespaced identically, for the same logical exchange.
+	 * namespaced identically, for the same logical exchange. This only
+	 * matches the request's namespace if <code>request</code> was in fact
+	 * built with the same <code>namespaceKey</code>; a caller that supplies a
+	 * request built or namespaced some other way (e.g. unmarshalled from XML
+	 * under the live system identity's namespace) gets a response namespaced
+	 * by <code>namespaceKey</code> regardless.
 	 *
 	 * @param destination
 	 *            - the destination containing remote function module.
@@ -951,9 +956,11 @@ public class RfcUtil extends Util {
 		// repository. namespaceKey is percent-encoded here to match how nsURI
 		// was built in createInstance(JCoRepository, String, String, String) --
 		// without this, any namespaceKey needing encoding would never match,
-		// and this would return null instead of building the package.
+		// and this would return null instead of building the package. The
+		// trailing "/" matters: without it, namespaceKey "A" would also match
+		// an nsURI built for repository "AB".
 		String encodedNamespaceKey = percentEncodeNamespaceSegment(namespaceKey);
-		if (nsURI.startsWith(eNS_URI + "/" + encodedNamespaceKey)) {
+		if (nsURI.startsWith(eNS_URI + "/" + encodedNamespaceKey + "/")) {
 
 			// Extract the function module name from the URI (the "http://sap.fusesource.org/<repo-name>/" prefix).
 			int prefixLength = eNS_URI.length() + encodedNamespaceKey.length() + 2;
@@ -1008,7 +1015,6 @@ public class RfcUtil extends Util {
 		}
 		return ePackage;
 	}
-
 
 	public static void addListMetaDataToRequest(EClass structure, JCoListMetaData importListMetaData, JCoListMetaData changingListMetaData, JCoListMetaData tableListMetaData) {
 		addAnnotation(structure, eNS_URI, RfcNS_NAME_KEY, "Request");

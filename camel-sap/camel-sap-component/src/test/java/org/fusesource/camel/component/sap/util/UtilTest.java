@@ -19,6 +19,7 @@ package org.fusesource.camel.component.sap.util;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -90,13 +91,36 @@ public class UtilTest {
 
     @Test
     public void testPercentEncodeAndDecodeAreInverses() {
-        String[] samples = { "E10", "E10|0123456789", "TEST_DEST", "TEST/DEST", "100%", "MÜNCHEN", "" };
+        String[] samples = { "E10", "E10|0123456789", "TEST_DEST", "TEST/DEST", "100%", "MÜNCHEN", "",
+                "100% E10|MÜNCHEN DEST" };
 
         for (String sample : samples) {
             String encoded = Util.percentEncodeNamespaceSegment(sample);
             assertThat("decode(encode(\"" + sample + "\")) must return the original value",
                     Util.percentDecodeNamespaceSegment(encoded), is(sample));
         }
+    }
+
+    @Test
+    public void testPercentDecodeNamespaceSegmentHandlesARawNonAsciiCharacterWithoutCorruption() {
+        // CEQ-16297 code review follow-up: the non-"%" branch used to write a
+        // char straight to a ByteArrayOutputStream, which keeps only the low
+        // 8 bits of an int and so silently corrupted any raw (non-percent-
+        // encoded) non-ASCII character. percentEncodeNamespaceSegment always
+        // escapes non-ASCII bytes, so this never occurs on this method's own
+        // paired output -- but percentDecodeNamespaceSegment is a public
+        // utility that could be handed a raw, un-encoded string directly.
+        assertThat(Util.percentDecodeNamespaceSegment("MÜNCHEN"), is("MÜNCHEN"));
+    }
+
+    @Test
+    public void testPercentDecodeNamespaceSegmentThrowsOnAMalformedEscape() {
+        // Documented behavior (see the @throws tag on percentDecodeNamespaceSegment):
+        // a "%" not followed by two valid hex digits is a malformed escape and
+        // is deliberately not handled specially -- callers that parse a full
+        // namespace URI (e.g. IDocUtil.IDocID(String)) already run this
+        // through a generic try/catch.
+        assertThrows(NumberFormatException.class, () -> Util.percentDecodeNamespaceSegment("%zz"));
     }
 
     @Test

@@ -54,7 +54,7 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 	@UriParam(name = "stateful", description = "When true, specifies that this endpoint will initiate an SAP stateful session", defaultValue = "false")
 	protected boolean stateful;
 
-	@UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the request/response messages it creates using the configured destination name, instead of the live SAP system identity reported by the connected JCo repository", defaultValue = "false")
+	@UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the request message it creates (and, for synchronous RFC calls, the response message) using the configured destination name, instead of the live SAP system identity reported by the connected JCo repository", defaultValue = "false")
 	protected boolean useDestinationNameForNamespace;
 
 	protected JCoDestination destination;

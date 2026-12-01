@@ -842,6 +842,8 @@ public class Util {
 	 * @return the percent-encoded segment, or {@code null} if {@code segment} was {@code null}
 	 * @see #percentDecodeNamespaceSegment(String)
 	 */
+	private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
+
 	protected static String percentEncodeNamespaceSegment(String segment) {
 		if (segment == null) {
 			return null;
@@ -853,7 +855,7 @@ public class Util {
 			if (isRfc3986PathSegmentCharacter(c)) {
 				encoded.append((char) c);
 			} else {
-				encoded.append('%').append(String.format("%02X", c));
+				encoded.append('%').append(HEX_DIGITS[(c >> 4) & 0xF]).append(HEX_DIGITS[c & 0xF]);
 			}
 		}
 		return encoded.toString();
@@ -868,6 +870,8 @@ public class Util {
 	 *
 	 * @param segment the percent-encoded namespace segment, or {@code null}
 	 * @return the decoded segment, or {@code null} if {@code segment} was {@code null}
+	 * @throws NumberFormatException if {@code segment} contains a {@code %} followed
+	 *         by two characters that are not both valid hex digits
 	 */
 	protected static String percentDecodeNamespaceSegment(String segment) {
 		if (segment == null) {
@@ -880,7 +884,15 @@ public class Util {
 				decoded.write(Integer.parseInt(segment.substring(i + 1, i + 3), 16));
 				i += 2;
 			} else {
-				decoded.write(c);
+				// Not a percent-escape: segment was produced by
+				// percentEncodeNamespaceSegment, whose pass-through characters
+				// are all ASCII, but write as UTF-8 bytes rather than
+				// truncating to a byte -- ByteArrayOutputStream.write(int)
+				// keeps only the low 8 bits, which would silently corrupt a
+				// non-ASCII character if this were ever called on input that
+				// was not itself produced by percentEncodeNamespaceSegment.
+				byte[] charBytes = String.valueOf(c).getBytes(StandardCharsets.UTF_8);
+				decoded.write(charBytes, 0, charBytes.length);
 			}
 		}
 		return new String(decoded.toByteArray(), StandardCharsets.UTF_8);
