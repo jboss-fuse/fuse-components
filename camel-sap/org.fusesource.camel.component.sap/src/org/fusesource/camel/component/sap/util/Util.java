@@ -855,6 +855,9 @@ public class Util {
 			if (isRfc3986PathSegmentCharacter(c)) {
 				encoded.append((char) c);
 			} else {
+				// High nibble then low nibble as hex digits, via lookup table --
+				// avoids String.format's per-call parsing/boxing/allocation on
+				// this hot path.
 				encoded.append('%').append(HEX_DIGITS[(c >> 4) & 0xF]).append(HEX_DIGITS[c & 0xF]);
 			}
 		}
@@ -873,7 +876,7 @@ public class Util {
 	 * @throws NumberFormatException if {@code segment} contains a {@code %} followed
 	 *         by two characters that are not both valid hex digits
 	 */
-	protected static String percentDecodeNamespaceSegment(String segment) {
+	protected static String percentDecodeNamespaceSegment(String segment) throws NumberFormatException {
 		if (segment == null) {
 			return null;
 		}
@@ -883,14 +886,18 @@ public class Util {
 			if (c == '%' && i + 2 < segment.length()) {
 				decoded.write(Integer.parseInt(segment.substring(i + 1, i + 3), 16));
 				i += 2;
-			} else {
+			} else if (c < 0x80) {
 				// Not a percent-escape: segment was produced by
 				// percentEncodeNamespaceSegment, whose pass-through characters
-				// are all ASCII, but write as UTF-8 bytes rather than
-				// truncating to a byte -- ByteArrayOutputStream.write(int)
-				// keeps only the low 8 bits, which would silently corrupt a
-				// non-ASCII character if this were ever called on input that
-				// was not itself produced by percentEncodeNamespaceSegment.
+				// are all ASCII, so c is already a single valid UTF-8 byte.
+				decoded.write(c);
+			} else {
+				// Out of contract for well-formed input (see above), but
+				// write as UTF-8 bytes rather than truncating to a byte --
+				// ByteArrayOutputStream.write(int) keeps only the low 8 bits,
+				// which would silently corrupt a non-ASCII character if this
+				// were ever called on input that was not itself produced by
+				// percentEncodeNamespaceSegment.
 				byte[] charBytes = String.valueOf(c).getBytes(StandardCharsets.UTF_8);
 				decoded.write(charBytes, 0, charBytes.length);
 			}
