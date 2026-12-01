@@ -24,6 +24,8 @@ import org.fusesource.camel.component.sap.util.IDocUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sap.conn.idoc.IDocRepository;
+
 /**
  * An SAP endpoint sending a IDoc (Intermediary Document) to an SAP system using transactional remote function calls (tRFC).
  * 
@@ -44,7 +46,8 @@ public class SapTransactionalIDocListDestinationEndpoint extends SapIDocDestinat
 
 	public DocumentList createDocumentList() throws Exception {
 		try {
-			return IDocUtil.createDocumentList(getIDocRepository(), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
+            IDocRepository repository = getIDocRepository();
+            return IDocUtil.createDocumentList(repository, resolveNamespaceKey(repository), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
 		} catch (Exception e) {
 			throw new Exception("Failed to get Document List from endpoint", e);
 		}

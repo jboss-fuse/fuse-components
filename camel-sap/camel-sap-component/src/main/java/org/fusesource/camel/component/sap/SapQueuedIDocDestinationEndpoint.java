@@ -26,6 +26,8 @@ import org.fusesource.camel.component.sap.util.IDocUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sap.conn.idoc.IDocRepository;
+
 /**
  * Represents an SAP endpoint sending a IDoc (Intermediary Document) to an SAP system using the queued remote function call.
  * 
@@ -59,7 +61,8 @@ public class SapQueuedIDocDestinationEndpoint extends SapIDocDestinationEndpoint
 
 	public Document createDocument() throws Exception {
 		try {
-			return IDocUtil.createDocument(getIDocRepository(), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
+            IDocRepository repository = getIDocRepository();
+            return IDocUtil.createDocument(repository, resolveNamespaceKey(repository), getIdocType(), getIdocTypeExtension(), getSystemRelease(), getApplicationRelease());
 		} catch (Exception e) {
 			throw new Exception("Failed to get Document from endpoint", e);
 		}

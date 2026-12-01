@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 
 import com.sap.conn.jco.JCoDestination;
 import com.sap.conn.jco.JCoDestinationManager;
+import com.sap.conn.jco.JCoRepository;
 
 /**
  * Base class for SAP RFC (Remote Function Call) Endpoint types.
@@ -52,7 +53,10 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 	
 	@UriParam(name = "stateful", description = "When true, specifies that this endpoint will initiate an SAP stateful session", defaultValue = "false")
 	protected boolean stateful;
-	
+
+    @UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the request/response messages it creates using the configured destination name, instead of the live SAP system identity reported by the connected JCo repository", defaultValue = "false")
+    protected boolean useDestinationNameForNamespace;
+
 	protected JCoDestination destination;
 	
 
@@ -106,9 +110,19 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 		this.stateful = stateful;
 	}
 
-	public Structure createRequest() throws Exception {
-		return RfcUtil.getRequest(getDestination().getRepository(), getRfcName());
-	}
+    public boolean isUseDestinationNameForNamespace() {
+        return useDestinationNameForNamespace;
+    }
+
+    public void setUseDestinationNameForNamespace(boolean useDestinationNameForNamespace) {
+        this.useDestinationNameForNamespace = useDestinationNameForNamespace;
+    }
+
+    public Structure createRequest() throws Exception {
+        JCoRepository repository = getDestination().getRepository();
+        String namespaceKey = isUseDestinationNameForNamespace() ? getDestinationName() : repository.getName();
+        return RfcUtil.getRequest(repository, namespaceKey, getRfcName());
+    }
 
 	protected JCoDestination getDestination() {
 		if (destination == null) {

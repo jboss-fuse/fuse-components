@@ -699,20 +699,39 @@ public class RfcUtil extends Util {
 		}
 	}
 
-	/**
-	 * Returns a new request structure to pass to remote function module
-	 * designated by <code>functionModuleName</code> defined in
-	 * <code>repository</code>.
-	 * 
-	 * @param repository
-	 *            - the repository containing meta-data of function module.
-	 * @param functionModuleName
-	 *            - the name designating the remote function module.
-	 * @return The new request structure.
-	 */
-	public static Request getRequest(JCoRepository repository, String functionModuleName) {
-		return (Request) createInstance(repository, functionModuleName, "Request");
-	}
+    /**
+     * Returns a new request structure to pass to remote function module
+     * designated by <code>functionModuleName</code> defined in
+     * <code>repository</code>, namespaced by <code>repository</code>'s own
+     * (live, JCo-reported) name.
+     *
+     * @param repository
+     *            - the repository containing meta-data of function module.
+     * @param functionModuleName
+     *            - the name designating the remote function module.
+     * @return The new request structure.
+     */
+    public static Request getRequest(JCoRepository repository, String functionModuleName) {
+        return getRequest(repository, repository.getName(), functionModuleName);
+    }
+
+    /**
+     * Returns a new request structure to pass to remote function module
+     * designated by <code>functionModuleName</code> defined in
+     * <code>repository</code>, namespaced by <code>namespaceKey</code> instead
+     * of <code>repository</code>'s own name.
+     *
+     * @param repository
+     *            - the repository containing meta-data of function module.
+     * @param namespaceKey
+     *            - the value to use as the namespace's repository segment.
+     * @param functionModuleName
+     *            - the name designating the remote function module.
+     * @return The new request structure.
+     */
+    public static Request getRequest(JCoRepository repository, String namespaceKey, String functionModuleName) {
+        return (Request) createInstance(repository, namespaceKey, functionModuleName, "Request");
+    }
 
 	/**
 	 * Returns a new request structure to pass to remote function module
@@ -729,20 +748,39 @@ public class RfcUtil extends Util {
 		return (Request) createInstance(repositoryName, functionModuleName, "Request");
 	}
 
-	/**
-	 * Returns a new response structure to pass to remote function module
-	 * designated by <code>functionModuleName</code> defined in
-	 * <code>repository</code>.
-	 * 
-	 * @param repository
-	 *            - the repository containing meta-data of function module.
-	 * @param functionModuleName
-	 *            - the name designating the remote function module.
-	 * @return The new response structure.
-	 */
-	public static Response getResponse(JCoRepository repository, String functionModuleName) {
-		return (Response) createInstance(repository, functionModuleName, "Response");
-	}
+    /**
+     * Returns a new response structure to pass to remote function module
+     * designated by <code>functionModuleName</code> defined in
+     * <code>repository</code>, namespaced by <code>repository</code>'s own
+     * (live, JCo-reported) name.
+     *
+     * @param repository
+     *            - the repository containing meta-data of function module.
+     * @param functionModuleName
+     *            - the name designating the remote function module.
+     * @return The new response structure.
+     */
+    public static Response getResponse(JCoRepository repository, String functionModuleName) {
+        return getResponse(repository, repository.getName(), functionModuleName);
+    }
+
+    /**
+     * Returns a new response structure to pass to remote function module
+     * designated by <code>functionModuleName</code> defined in
+     * <code>repository</code>, namespaced by <code>namespaceKey</code> instead
+     * of <code>repository</code>'s own name.
+     *
+     * @param repository
+     *            - the repository containing meta-data of function module.
+     * @param namespaceKey
+     *            - the value to use as the namespace's repository segment.
+     * @param functionModuleName
+     *            - the name designating the remote function module.
+     * @return The new response structure.
+     */
+    public static Response getResponse(JCoRepository repository, String namespaceKey, String functionModuleName) {
+        return (Response) createInstance(repository, namespaceKey, functionModuleName, "Response");
+    }
 
 	/**
 	 * Returns a new response structure to pass to remote function module
@@ -759,33 +797,55 @@ public class RfcUtil extends Util {
 		return (Response) createInstance(repositoryName, functionModuleName, "Response");
 	}
 
-	/**
-	 * Creates new instance of {@link EClass} with
-	 * the name <code>eClassName</code> in the {@link EPackage} 
-	 * <code>packageName</code> described in the
-	 * <code>repository</code>.
-	 * 
-	 * @param repository
-	 *            - the {@link JCoRepository} containing function module meta-data.
-	 * @param packageName - the package name containing class
-	 * @param eClassName - the name of the class. 
-	 * @return The instance or <code>null</code> if <code>eClassName</code> not found.
-	 */
-	public static EObject createInstance(JCoRepository repository, String packageName, String eClassName) {
-		String nsURI = eNS_URI + "/" + repository.getName() + "/" + convertSAPNamespaceToXMLName(packageName);
+    /**
+     * Creates new instance of {@link EClass} with
+     * the name <code>eClassName</code> in the {@link EPackage}
+     * <code>packageName</code> described in the
+     * <code>repository</code>, namespaced by <code>repository</code>'s own
+     * (live, JCo-reported) name.
+     *
+     * @param repository
+     *            - the {@link JCoRepository} containing function module meta-data.
+     * @param packageName - the package name containing class
+     * @param eClassName - the name of the class.
+     * @return The instance or <code>null</code> if <code>eClassName</code> not found.
+     */
+    public static EObject createInstance(JCoRepository repository, String packageName, String eClassName) {
+        return createInstance(repository, repository.getName(), packageName, eClassName);
+    }
 
-		EPackage ePackage = getEPackage(repository, nsURI);
-		if (ePackage == null) 
-			return null;
-		EClassifier classifier = ePackage.getEClassifier(eClassName);
-		if (!(classifier instanceof EClass))
-			return null;
+    /**
+     * Creates new instance of {@link EClass} with
+     * the name <code>eClassName</code> in the {@link EPackage}
+     * <code>packageName</code> described in the <code>repository</code>,
+     * namespaced by <code>namespaceKey</code> instead of
+     * <code>repository</code>'s own name. Metadata is still looked up from the
+     * live <code>repository</code> on a cache miss; only the namespace's
+     * repository segment is substituted.
+     *
+     * @param repository
+     *            - the {@link JCoRepository} containing function module meta-data.
+     * @param namespaceKey
+     *            - the value to use as the namespace's repository segment.
+     * @param packageName - the package name containing class
+     * @param eClassName - the name of the class.
+     * @return The instance or <code>null</code> if <code>eClassName</code> not found.
+     */
+    public static EObject createInstance(JCoRepository repository, String namespaceKey, String packageName, String eClassName) {
+        String nsURI = eNS_URI + "/" + percentEncodeNamespaceSegment(namespaceKey) + "/" + convertSAPNamespaceToXMLName(packageName);
 
-		EClass eClass = (EClass) classifier;
-		EObject eObject = ePackage.getEFactoryInstance().create(eClass);
+        EPackage ePackage = getEPackage(repository, namespaceKey, nsURI);
+        if (ePackage == null)
+            return null;
+        EClassifier classifier = ePackage.getEClassifier(eClassName);
+        if (!(classifier instanceof EClass))
+            return null;
 
-		return eObject;
-	}
+        EClass eClass = (EClass) classifier;
+        EObject eObject = ePackage.getEFactoryInstance().create(eClass);
+
+        return eObject;
+    }
 
 	/**
 	 * Creates new instance of {@link EClass} with
@@ -801,7 +861,7 @@ public class RfcUtil extends Util {
 	 * @return The instance or <code>null</code> if <code>eClassName</code> not found.
 	 */
 	public static EObject createInstance(String repositoryName, String packageName, String eClassName) {
-		String nsURI = eNS_URI + "/" + repositoryName + "/" + convertSAPNamespaceToXMLName(packageName);
+		String nsURI = eNS_URI + "/" + percentEncodeNamespaceSegment(repositoryName) + "/" + convertSAPNamespaceToXMLName(packageName);
 
 		EPackage ePackage = registry.getEPackage(nsURI);
 		if (ePackage == null) 
@@ -832,75 +892,99 @@ public class RfcUtil extends Util {
 	 *            -function-name}.
 	 * @return The {@link EPackage} instance.
 	 */
-	public static EPackage getEPackage(JCoRepository repository, String nsURI) {
+    public static EPackage getEPackage(JCoRepository repository, String nsURI) {
+        return getEPackage(repository, repository.getName(), nsURI);
+    }
 
-		// Check whether the requested package has already been built.
-		EPackage ePackage = (EPackage) EPackage.Registry.INSTANCE.get(nsURI);
-		if (ePackage != null) {
-			return ePackage;
-		}
+    /**
+     * Same as {@link #getEPackage(JCoRepository, String)}, but matches/builds
+     * the package under <code>namespaceKey</code> instead of
+     * <code>repository</code>'s own name -- metadata is still looked up from
+     * the live <code>repository</code> on a cache miss.
+     *
+     * @param repository
+     *            - the {@link JCoRepository} containing the meta data
+     *            describing the designated {@link JCoFunction}.
+     * @param namespaceKey
+     *            - the value <code>nsURI</code> was namespaced with (percent-encoded within <code>nsURI</code> itself).
+     * @param nsURI
+     *            - the URI designating {@link JCoFunction}. The URI format is
+     *            of the form:
+     *            http://sap.fusesource.org/rfc/{repository-name}/{jco
+     *            -function-name}.
+     * @return The {@link EPackage} instance.
+     */
+    public static EPackage getEPackage(JCoRepository repository, String namespaceKey, String nsURI) {
 
-		// Check whether the requested package is defined by the destination's
-		// repository.
-		if (nsURI.startsWith(eNS_URI + "/" + repository.getName())) {
+        // Check whether the requested package has already been built.
+        EPackage ePackage = (EPackage) EPackage.Registry.INSTANCE.get(nsURI);
+        if (ePackage != null) {
+            return ePackage;
+        }
 
-			// Extract the function module name from the URI.
-			int prefixLength = eNS_URI.length() + repository.getName().length() + 2; // Length
-																						// of
-																						// "http://sap.fusesource.org/<repo-name>/"
-																						// prefix.
-			String functionModuleName = Util.convertXMLNameToSAPNamespace(nsURI.substring(prefixLength));
+        // Check whether the requested package is defined by the destination's
+        // repository. namespaceKey is percent-encoded here to match how nsURI
+        // was built in createInstance(JCoRepository, String, String, String) --
+        // without this, any namespaceKey needing encoding would never match,
+        // and this would return null instead of building the package.
+        String encodedNamespaceKey = percentEncodeNamespaceSegment(namespaceKey);
+        if (nsURI.startsWith(eNS_URI + "/" + encodedNamespaceKey)) {
 
-			// Retrieve the function module's meta-data.
-			JCoFunctionTemplate functionTemplate;
-			try {
-				functionTemplate = repository.getFunctionTemplate(functionModuleName);
-				if (functionTemplate == null) {
-					return null;
-				}
-			} catch (JCoException e) {
-				return null;
-			}
-			JCoListMetaData importParameterListMetaData = functionTemplate.getImportParameterList();
-			JCoListMetaData changingParameterListMetaData = functionTemplate.getChangingParameterList();
-			JCoListMetaData tableParameterListMetaData = functionTemplate.getTableParameterList();
-			JCoListMetaData exportParameterListMetaData = functionTemplate.getExportParameterList();
+            // Extract the function module name from the URI (the "http://sap.fusesource.org/<repo-name>/" prefix).
+            int prefixLength = eNS_URI.length() + encodedNamespaceKey.length() + 2;
+            String functionModuleName = Util.convertXMLNameToSAPNamespace(nsURI.substring(prefixLength));
 
-			// Create and initialize package
-			EcoreFactory ecoreFactory = EcoreFactory.eINSTANCE;
-			ePackage = ecoreFactory.createEPackage();
-			ePackage.setName(Util.convertSAPNamespaceToXMLName(functionModuleName));
-			ePackage.setNsPrefix(Util.convertSAPNamespaceToXMLPrefix(functionModuleName));
-			ePackage.setNsURI(nsURI);
+            // Retrieve the function module's meta-data.
+            JCoFunctionTemplate functionTemplate;
+            try {
+                functionTemplate = repository.getFunctionTemplate(functionModuleName);
+                if (functionTemplate == null) {
+                    return null;
+                }
+            } catch (JCoException e) {
+                return null;
+            }
+            JCoListMetaData importParameterListMetaData = functionTemplate.getImportParameterList();
+            JCoListMetaData changingParameterListMetaData = functionTemplate.getChangingParameterList();
+            JCoListMetaData tableParameterListMetaData = functionTemplate.getTableParameterList();
+            JCoListMetaData exportParameterListMetaData = functionTemplate.getExportParameterList();
 
-			// Create Request Class
-			EClass requestClass = ecoreFactory.createEClass();
-			ePackage.getEClassifiers().add(requestClass);
-			requestClass.setName("Request");
-			requestClass.getESuperTypes().add(RfcPackage.eINSTANCE.getRequest());
-			addListMetaData(requestClass, importParameterListMetaData);
-			addListMetaData(requestClass, changingParameterListMetaData);
-			addListMetaData(requestClass, tableParameterListMetaData);
-			addAnnotation(requestClass, GenNS_URI, GenNS_DOCUMENTATION_KEY, "Request for " + functionModuleName);
-			addListMetaDataToRequest(requestClass, importParameterListMetaData, changingParameterListMetaData, tableParameterListMetaData);
+            // Create and initialize package
+            EcoreFactory ecoreFactory = EcoreFactory.eINSTANCE;
+            ePackage = ecoreFactory.createEPackage();
+            ePackage.setName(Util.convertSAPNamespaceToXMLName(functionModuleName));
+            ePackage.setNsPrefix(Util.convertSAPNamespaceToXMLPrefix(functionModuleName));
+            ePackage.setNsURI(nsURI);
 
-			// Create Response Class
-			EClass responseClass = ecoreFactory.createEClass();
-			ePackage.getEClassifiers().add(responseClass);
-			responseClass.setName("Response");
-			responseClass.getESuperTypes().add(RfcPackage.eINSTANCE.getResponse());
-			addListMetaData(responseClass, exportParameterListMetaData);
-			addListMetaData(responseClass, changingParameterListMetaData);
-			addListMetaData(responseClass, tableParameterListMetaData);
-			addAnnotation(responseClass, GenNS_URI, GenNS_DOCUMENTATION_KEY, "Response for " + functionModuleName);
-			addListMetaDataToResponse(responseClass, changingParameterListMetaData, tableParameterListMetaData, exportParameterListMetaData);
+            // Create Request Class
+            EClass requestClass = ecoreFactory.createEClass();
+            ePackage.getEClassifiers().add(requestClass);
+            requestClass.setName("Request");
+            requestClass.getESuperTypes().add(RfcPackage.eINSTANCE.getRequest());
+            addListMetaData(requestClass, importParameterListMetaData);
+            addListMetaData(requestClass, changingParameterListMetaData);
+            addListMetaData(requestClass, tableParameterListMetaData);
+            addAnnotation(requestClass, GenNS_URI, GenNS_DOCUMENTATION_KEY, "Request for " + functionModuleName);
+            addListMetaDataToRequest(requestClass, importParameterListMetaData, changingParameterListMetaData, tableParameterListMetaData);
 
-			// Register Package
-			EPackage.Registry.INSTANCE.put(nsURI, ePackage);
-		}
-		return ePackage;
-	}
-	
+            // Create Response Class
+            EClass responseClass = ecoreFactory.createEClass();
+            ePackage.getEClassifiers().add(responseClass);
+            responseClass.setName("Response");
+            responseClass.getESuperTypes().add(RfcPackage.eINSTANCE.getResponse());
+            addListMetaData(responseClass, exportParameterListMetaData);
+            addListMetaData(responseClass, changingParameterListMetaData);
+            addListMetaData(responseClass, tableParameterListMetaData);
+            addAnnotation(responseClass, GenNS_URI, GenNS_DOCUMENTATION_KEY, "Response for " + functionModuleName);
+            addListMetaDataToResponse(responseClass, changingParameterListMetaData, tableParameterListMetaData, exportParameterListMetaData);
+
+            // Register Package
+            EPackage.Registry.INSTANCE.put(nsURI, ePackage);
+        }
+        return ePackage;
+    }
+
+
 	public static void addListMetaDataToRequest(EClass structure, JCoListMetaData importListMetaData, JCoListMetaData changingListMetaData, JCoListMetaData tableListMetaData) {
 		addAnnotation(structure, eNS_URI, RfcNS_NAME_KEY, "Request");
 		int fieldCount = (importListMetaData == null ? 0 : importListMetaData.getFieldCount())

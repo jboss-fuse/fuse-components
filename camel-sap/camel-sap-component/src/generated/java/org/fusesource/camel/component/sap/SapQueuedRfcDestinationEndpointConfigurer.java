@@ -27,6 +27,8 @@ public class SapQueuedRfcDestinationEndpointConfigurer extends PropertyConfigure
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "stateful": target.setStateful(property(camelContext, boolean.class, value)); return true;
         case "transacted": target.setTransacted(property(camelContext, boolean.class, value)); return true;
+        case "usedestinationnamefornamespace":
+        case "useDestinationNameForNamespace": target.setUseDestinationNameForNamespace(property(camelContext, boolean.class, value)); return true;
         default: return false;
         }
     }
@@ -38,6 +40,8 @@ public class SapQueuedRfcDestinationEndpointConfigurer extends PropertyConfigure
         case "lazyStartProducer": return boolean.class;
         case "stateful": return boolean.class;
         case "transacted": return boolean.class;
+        case "usedestinationnamefornamespace":
+        case "useDestinationNameForNamespace": return boolean.class;
         default: return null;
         }
     }
@@ -50,6 +54,8 @@ public class SapQueuedRfcDestinationEndpointConfigurer extends PropertyConfigure
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "stateful": return target.isStateful();
         case "transacted": return target.isTransacted();
+        case "usedestinationnamefornamespace":
+        case "useDestinationNameForNamespace": return target.isUseDestinationNameForNamespace();
         default: return null;
         }
     }
