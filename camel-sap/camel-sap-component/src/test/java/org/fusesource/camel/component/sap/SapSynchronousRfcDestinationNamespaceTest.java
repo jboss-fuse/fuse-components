@@ -30,14 +30,14 @@ import org.mockito.Mockito;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * Regression test (CEQ-16297): by default, a sap-srfc-destination endpoint
- * must keep namespacing its request/response messages using the live SAP
- * system identity that JCo reports for the connected destination, not the
+ * Regression test: by default, a sap-srfc-destination endpoint must keep
+ * namespacing its request/response messages using the live SAP system
+ * identity that JCo reports for the connected destination, not the
  * destination name configured in Camel. Existing deployments rely on this
- * default (undocumented as it is), so CEQ-16297 made the configured-name
- * behavior an explicit opt-in ({@code useDestinationNameForNamespace=true};
- * see {@link SapSynchronousRfcDestinationConfiguredNamespaceTest}) rather
- * than changing the default.
+ * default (undocumented as it is), so the configured-name behavior is an
+ * explicit opt-in ({@code useDestinationNameForNamespace=true}; see
+ * {@link SapSynchronousRfcDestinationConfiguredNamespaceTest}) rather than a
+ * change to the default.
  *
  * @see SapSynchronousRfcDestinationConfiguredNamespaceTest
  * @see SapSynchronousRfcDestinationNamespaceEncodingTest

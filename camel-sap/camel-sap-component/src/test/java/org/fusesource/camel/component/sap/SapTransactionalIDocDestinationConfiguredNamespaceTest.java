@@ -32,7 +32,7 @@ import com.sap.conn.idoc.jco.JCoIDoc;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297: with {@code useDestinationNameForNamespace=true}, a
+ * With {@code useDestinationNameForNamespace=true}, a
  * sap-idoc-destination endpoint must namespace the IDoc documents it creates
  * using the configured destination name, instead of the live SAP system
  * identity JCo reports for the connected destination -- the IDoc-side

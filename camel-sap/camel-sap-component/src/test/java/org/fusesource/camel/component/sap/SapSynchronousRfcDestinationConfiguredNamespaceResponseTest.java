@@ -32,7 +32,7 @@ import org.mockito.Mockito;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297 code review follow-up: {@code SapSynchronousRfcProducer} sends a
+ * Code review follow-up: {@code SapSynchronousRfcProducer} sends a
  * request and receives a response for the very same logical RFC call. Both
  * must be namespaced identically. Before this fix,
  * {@code RfcUtil.executeFunction(JCoDestination, String, Structure)} always

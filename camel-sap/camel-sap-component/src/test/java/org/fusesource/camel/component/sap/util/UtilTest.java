@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 /**
- * CEQ-16297: direct unit tests for {@link Util#percentEncodeNamespaceSegment(String)}
+ * Direct unit tests for {@link Util#percentEncodeNamespaceSegment(String)}
  * and {@link Util#percentDecodeNamespaceSegment(String)} -- the RFC 3986
  * percent-encode/decode pair that {@code RfcUtil}/{@code IDocUtil} apply to a
  * namespace's repository segment. These are pure, static, dependency-free
@@ -53,7 +53,7 @@ public class UtilTest {
 
     @Test
     public void testPercentEncodeNamespaceSegmentEscapesPathSegmentDelimiters() {
-        // CEQ-16297 code review follow-up: "/", "?", "#", "[", "]" are reserved
+        // Code review follow-up: "/", "?", "#", "[", "]" are reserved
         // at the whole-URI level, but each delimits or ends a path segment (or,
         // for "[" "]", is reserved for an IPv6 host), so RFC 3986's pchar
         // production excludes them from a single segment. Left unescaped, an
@@ -68,7 +68,7 @@ public class UtilTest {
     @Test
     public void testPercentEncodeNamespaceSegmentEscapesUnsafeCharacters() {
         // Includes the exact character ("|") that SAP JCo 3.1.14 introduced into
-        // live repository names and that triggered CEQ-16297.
+        // live repository names, which is what this encoder exists to escape.
         String unsafe = " \"<>\\^`{|}";
         String expected = "%20%22%3C%3E%5C%5E%60%7B%7C%7D";
 
@@ -103,7 +103,7 @@ public class UtilTest {
 
     @Test
     public void testPercentDecodeNamespaceSegmentHandlesARawNonAsciiCharacterWithoutCorruption() {
-        // CEQ-16297 code review follow-up: the non-"%" branch used to write a
+        // Code review follow-up: the non-"%" branch used to write a
         // char straight to a ByteArrayOutputStream, which keeps only the low
         // 8 bits of an int and so silently corrupted any raw (non-percent-
         // encoded) non-ASCII character. percentEncodeNamespaceSegment always

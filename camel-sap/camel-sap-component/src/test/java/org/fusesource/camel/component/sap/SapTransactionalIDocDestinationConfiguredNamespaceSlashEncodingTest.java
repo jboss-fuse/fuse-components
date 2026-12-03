@@ -36,7 +36,7 @@ import com.sap.conn.idoc.jco.JCoIDoc;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297 code review follow-up: unlike {@code "|"}
+ * Code review follow-up: unlike {@code "|"}
  * ({@link SapTransactionalIDocDestinationConfiguredNamespaceEncodingTest}),
  * an unescaped {@code "/"} in the namespace does not just make the namespace
  * an invalid URI -- it desynchronizes {@code IDocUtil.IDocID}'s

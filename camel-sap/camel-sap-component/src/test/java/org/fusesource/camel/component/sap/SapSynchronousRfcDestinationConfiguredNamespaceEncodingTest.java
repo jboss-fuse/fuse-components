@@ -33,7 +33,7 @@ import org.mockito.Mockito;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297: the encoding fix is not specific to values JCo happens to
+ * The encoding fix is not specific to values JCo happens to
  * report. With {@code useDestinationNameForNamespace=true}, the namespace
  * key is the configured destination name -- and if that name itself contains
  * a character illegal in a URI, it must still come out percent-encoded,

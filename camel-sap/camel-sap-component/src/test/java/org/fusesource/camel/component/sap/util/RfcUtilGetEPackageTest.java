@@ -31,12 +31,12 @@ import org.junit.jupiter.api.Test;
 import com.sap.conn.jco.JCoRepository;
 
 /**
- * CEQ-16297 code review follow-up: {@link RfcUtil#getEPackage(JCoRepository, String, String)}
+ * Code review follow-up: {@link RfcUtil#getEPackage(JCoRepository, String, String)}
  * matched {@code namespaceKey} against {@code nsURI} with
  * {@code nsURI.startsWith(eNS_URI + "/" + encodedNamespaceKey)}, with no
  * trailing {@code "/"} -- so namespaceKey {@code "E10"} would also match an
  * {@code nsURI} actually built for repository {@code "E10X"}. This predates
- * this ticket (the same pattern previously used {@code repository.getName()}
+ * this change (the same pattern previously used {@code repository.getName()}
  * directly), but destination names are now arbitrary, unvalidated operator
  * input via {@code useDestinationNameForNamespace}, so a prefix collision is
  * more likely to occur in practice than when the key was always a live,

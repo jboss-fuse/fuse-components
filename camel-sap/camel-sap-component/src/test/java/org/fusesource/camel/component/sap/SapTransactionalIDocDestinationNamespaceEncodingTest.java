@@ -34,7 +34,7 @@ import com.sap.conn.idoc.jco.JCoIDoc;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297: IDoc-side counterpart of
+ * IDoc-side counterpart of
  * {@link SapSynchronousRfcDestinationNamespaceEncodingTest}. Since SAP JCo
  * 3.1.14, the live repository name JCo reports for a connected destination
  * is "{@code <system-id>|<installation-number>}", e.g. "E10|0123456789",

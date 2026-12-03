@@ -32,7 +32,7 @@ import com.sap.conn.idoc.jco.JCoIDoc;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * Regression test (CEQ-16297): same defect class as
+ * Regression test: same defect class as
  * {@link SapSynchronousRfcDestinationNamespaceTest}, but on the IDoc
  * destination path. By default, a sap-idoc-destination endpoint must keep
  * namespacing the IDoc documents it creates using the live SAP system

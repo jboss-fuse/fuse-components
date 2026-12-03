@@ -35,7 +35,7 @@ import com.sap.conn.idoc.jco.JCoIDoc;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297: IDoc-side counterpart of
+ * IDoc-side counterpart of
  * {@link SapSynchronousRfcDestinationConfiguredNamespaceEncodingTest}. With
  * {@code useDestinationNameForNamespace=true}, the namespace key is the
  * configured destination name -- and if that name itself contains a

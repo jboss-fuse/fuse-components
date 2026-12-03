@@ -31,7 +31,7 @@ import org.mockito.Mockito;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297: the default (live-repository-name) and opted-in
+ * The default (live-repository-name) and opted-in
  * (useDestinationNameForNamespace=true) namespaces for the very same
  * destination are two distinct entries in the shared, static
  * {@code EPackage.Registry}. This verifies they do not collide or overwrite

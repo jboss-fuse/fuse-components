@@ -30,7 +30,7 @@ import org.mockito.Mockito;
 import com.sap.conn.jco.JCoDestinationManager;
 
 /**
- * CEQ-16297: with {@code useDestinationNameForNamespace=true}, a
+ * With {@code useDestinationNameForNamespace=true}, a
  * sap-srfc-destination endpoint must namespace its request/response messages
  * using the configured destination name, as documented, instead of the live
  * SAP system identity that JCo reports for the connected destination --
