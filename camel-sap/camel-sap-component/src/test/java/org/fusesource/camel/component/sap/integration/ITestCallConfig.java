@@ -17,6 +17,9 @@
 package org.fusesource.camel.component.sap.integration;
 
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+
 import com.sap.conn.jco.JCoDestination;
 import com.sap.conn.jco.JCoDestinationManager;
 import org.apache.camel.builder.RouteBuilder;
@@ -24,6 +27,7 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.spring.junit5.CamelSpringTestSupport;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMLResourceImpl;
+import org.fusesource.camel.component.sap.model.rfc.RfcPackage;
 import org.fusesource.camel.component.sap.model.rfc.Structure;
 import org.fusesource.camel.component.sap.util.RfcUtil;
 import org.junit.jupiter.api.Test;
@@ -58,12 +62,46 @@ public class ITestCallConfig extends CamelSpringTestSupport {
         res.save(System.out, null);
 	}
 
+	/**
+	 * Against a real SAP system, the opted-in
+	 * (useDestinationNameForNamespace=true) request and response must both be
+	 * namespaced by the configured destination name ("nplDest"), not the live
+	 * system identity JCo reports for it -- complementing the mock-based
+	 * {@code SapSynchronousRfcDestinationConfiguredNamespaceResponseTest}.
+	 */
+	@Test
+	public void testCallWithConfiguredNamespace() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMinimumMessageCount(1);
+
+        JCoDestination destination = JCoDestinationManager.getDestination("nplDest");
+
+        Structure request = RfcUtil.getRequest(destination.getRepository(), "nplDest", "BAPI_FLCUST_GETLIST");
+        request.put("MAX_ROWS", 1);
+
+        template.sendBody("direct:getFlcustListConfigured", request);
+
+		MockEndpoint.assertIsSatisfied(context);
+
+        String expectedNamespace = RfcPackage.eNS_URI + "/nplDest/BAPI_FLCUST_GETLIST";
+        assertThat("request must be namespaced by the configured destination name",
+                request.eClass().getEPackage().getNsURI(), is(expectedNamespace));
+
+        Structure response = mock.getExchanges().get(0).getIn().getBody(Structure.class);
+        assertThat("response for the same exchange must be namespaced identically to the request, "
+                        + "not by the live SAP system identity",
+                response.eClass().getEPackage().getNsURI(), is(expectedNamespace));
+	}
+
 	@Override
     protected RouteBuilder createRouteBuilder() throws Exception {
         return new RouteBuilder() {
             public void configure() {
                 from("direct:getFlcustList")
                   .to("sap-srfc-destination:nplDest:BAPI_FLCUST_GETLIST")
+                  .to("mock:result");
+                from("direct:getFlcustListConfigured")
+                  .to("sap-srfc-destination:nplDest:BAPI_FLCUST_GETLIST?useDestinationNameForNamespace=true")
                   .to("mock:result");
             }
         };

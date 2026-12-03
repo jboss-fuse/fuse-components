@@ -788,6 +788,23 @@ public class IDocUtil extends Util {
 	 * @return New document list.
 	 */
 	public static DocumentList createDocumentList(IDocRepository repository, String iDocType, String iDocTypeExtension, String systemRelease, String applicationRelease) {
+		return createDocumentList(repository, repository.getName(), iDocType, iDocTypeExtension, systemRelease, applicationRelease);
+	}
+
+	/**
+	 * Creates Document List to contain Documents of given IDoc type,
+	 * namespaced by <code>namespaceKey</code> instead of
+	 * <code>repository</code>'s own name.
+	 *
+	 * @param repository - the repository containing IDoc's meta-data.
+	 * @param namespaceKey - the value to use as the namespace's repository segment.
+	 * @param iDocType - the IDoc's type.
+	 * @param iDocTypeExtension - the IDoc's type extension.
+	 * @param systemRelease - the IDoc's system release.
+	 * @param applicationRelease - the IDoc's application release.
+	 * @return New document list.
+	 */
+	public static DocumentList createDocumentList(IDocRepository repository, String namespaceKey, String iDocType, String iDocTypeExtension, String systemRelease, String applicationRelease) {
 
 		// Check that at least IDoc Type has been specified.
 		if (iDocType == null || iDocType.length() == 0) {
@@ -800,12 +817,12 @@ public class IDocUtil extends Util {
 		applicationRelease = applicationRelease == null ? "" : applicationRelease;
 
 		// Get package for IDoc type
-		IDocID iDocID = new IDocID(repository.getName(), iDocType, iDocTypeExtension, systemRelease, applicationRelease);
-		EPackage ePackage = getEPackage(repository, iDocID.getPackageNamespaceURI());
+		IDocID iDocID = new IDocID(namespaceKey, iDocType, iDocTypeExtension, systemRelease, applicationRelease);
+		EPackage ePackage = getEPackage(repository, namespaceKey, iDocID.getPackageNamespaceURI());
 		if (ePackage == null) {
 			throw new RuntimeException("Can not create Document list: meta-data for IDoc type '" + iDocID.getPackageName() + "' does not exist");
 		}
-		
+
 		// Get Root Segment Class
 		EClassifier classifier = ePackage.getEClassifier("ROOT");
 		if (classifier == null || !(classifier instanceof EClass)) {
@@ -815,10 +832,10 @@ public class IDocUtil extends Util {
 		if (!IdocPackage.eINSTANCE.getSegment().isSuperTypeOf(rootSegmentClass)) {
 			throw new RuntimeException("Can not create Document list: meta-data for IDoc type '" + iDocID.getPackageName() + "' does not exist");
 		}
-		
+
 		DocumentListImpl documentList = (DocumentListImpl) IdocFactory.eINSTANCE.createDocumentList();
 		documentList.setRootSegmentClass(rootSegmentClass);
-		
+
 		return documentList;
 	}
 
@@ -889,6 +906,23 @@ public class IDocUtil extends Util {
 	 * @return New document.
 	 */
 	public static Document createDocument(IDocRepository repository, String iDocType, String iDocTypeExtension, String systemRelease, String applicationRelease) {
+		return createDocument(repository, repository.getName(), iDocType, iDocTypeExtension, systemRelease, applicationRelease);
+	}
+
+	/**
+	 * Creates Document of given IDoc type, namespaced by
+	 * <code>namespaceKey</code> instead of <code>repository</code>'s own
+	 * name.
+	 *
+	 * @param repository - the repository containing IDoc's meta-data.
+	 * @param namespaceKey - the value to use as the namespace's repository segment.
+	 * @param iDocType - the IDoc's type.
+	 * @param iDocTypeExtension - the IDoc's type extension.
+	 * @param systemRelease - the IDoc's system release.
+	 * @param applicationRelease - the IDoc's application release.
+	 * @return New document.
+	 */
+	public static Document createDocument(IDocRepository repository, String namespaceKey, String iDocType, String iDocTypeExtension, String systemRelease, String applicationRelease) {
 		// Check that at least IDoc Type has been specified.
 		if (iDocType == null || iDocType.length() == 0) {
 			throw new IllegalArgumentException("IDoc Type must be specified");
@@ -900,8 +934,8 @@ public class IDocUtil extends Util {
 		applicationRelease = applicationRelease == null ? "" : applicationRelease;
 
 		// Get package for IDoc type
-		IDocID iDocID = new IDocID(repository.getName(), iDocType, iDocTypeExtension, systemRelease, applicationRelease);
-		EPackage ePackage = getEPackage(repository, iDocID.getPackageNamespaceURI());
+		IDocID iDocID = new IDocID(namespaceKey, iDocType, iDocTypeExtension, systemRelease, applicationRelease);
+		EPackage ePackage = getEPackage(repository, namespaceKey, iDocID.getPackageNamespaceURI());
 		if (ePackage == null) {
 			throw new RuntimeException("Can not create IDoc: meta-data for IDoc type '" + iDocID.getPackageName() + "' does not exist");
 		}
@@ -1042,6 +1076,33 @@ public class IDocUtil extends Util {
 	 * @return The {@link EPackage} instance.
 	 */
 	public static EPackage getEPackage(IDocRepository repository, String nsURI) {
+		return getEPackage(repository, repository.getName(), nsURI);
+	}
+
+	/**
+	 * Same as {@link #getEPackage(IDocRepository, String)}, but matches/builds
+	 * the package under <code>namespaceKey</code> instead of
+	 * <code>repository</code>'s own name -- metadata is still looked up from
+	 * the live <code>repository</code> on a cache miss.
+	 *
+	 * @param repository
+	 *            - the {@link IDocRepository} containing the meta data
+	 *            describing the designated {@link IDocDocument} type.
+	 * @param namespaceKey
+	 *            - the value <code>nsURI</code> was namespaced with.
+	 * @param nsURI
+	 *            - the URI designating the type of {@link IDocDocument}. The
+	 *            URI format is of the form:
+	 *            http://sap.fusesource.org/idoc/{repository
+	 *            -name}/{idoc-type}/{idoc
+	 *            -type-extension}/{system-release}/{application-release}.
+	 *            <p>
+	 *            Note: Only {repository-name} and {idoc-type} are required;
+	 *            other components can be empty. <b>NB:</b> All '/' however are
+	 *            required.
+	 * @return The {@link EPackage} instance.
+	 */
+	public static EPackage getEPackage(IDocRepository repository, String namespaceKey, String nsURI) {
 
 		// Check whether the requested package has already been built.
 		EPackage ePackage = (EPackage) registry.get(nsURI);
@@ -1055,11 +1116,11 @@ public class IDocUtil extends Util {
 		try {
 
 			iDocID = new IDocID(nsURI);
-			// Check whether the requested package is defined by the
-			// destination's
-			// repository.
-			if (!repository.getName().equals(iDocID.repositoryName)) {
-				LOG.warn("Repository '" + repository.getName() + "' does not match requested repository '" + iDocID.repositoryName + "' for IDoc type : "
+			// Check whether the requested package is defined under
+			// namespaceKey. IDocID(String) already percent-decoded
+			// iDocID.repositoryName, so this compares two raw, unencoded values.
+			if (!namespaceKey.equals(iDocID.repositoryName)) {
+				LOG.warn("Namespace key '" + namespaceKey + "' does not match requested repository '" + iDocID.repositoryName + "' for IDoc type : "
 						+ iDocID.iDocType + ", IDoc type extension : " + iDocID.iDocTypeExtension + ", system release : " + iDocID.systemRelease
 						+ ", application release : " + iDocID.applicationRelease);
 				return null;
@@ -1268,7 +1329,7 @@ public class IDocUtil extends Util {
 			if (components.length != 6) {
 				throw new IllegalArgumentException("Invalid IDoc namespace uri: " + uri);
 			}
-			repositoryName = components[1];
+			repositoryName = Util.percentDecodeNamespaceSegment(components[1]);
 			iDocType = decodeXMLNameToSAPNamespace(components[2]);
 			iDocTypeExtension = decodeXMLNameToSAPNamespace(components[3]);
 			systemRelease = decodeXMLNameToSAPNamespace(components[4]);
@@ -1316,7 +1377,7 @@ public class IDocUtil extends Util {
 		}
 
 		public String getPackageNamespaceURI() {
-			return eNS_URI + "/" + repositoryName + "/" + encodeSAPNamespaceToXMLName(iDocType) + "/" + encodeSAPNamespaceToXMLName(iDocTypeExtension) + "/" + encodeSAPNamespaceToXMLName(systemRelease) + "/" + encodeSAPNamespaceToXMLName(applicationRelease);
+			return eNS_URI + "/" + Util.percentEncodeNamespaceSegment(repositoryName) + "/" + encodeSAPNamespaceToXMLName(iDocType) + "/" + encodeSAPNamespaceToXMLName(iDocTypeExtension) + "/" + encodeSAPNamespaceToXMLName(systemRelease) + "/" + encodeSAPNamespaceToXMLName(applicationRelease);
 		}
 		
 		protected String encodeSAPNamespaceToXMLPrefix(String name) {

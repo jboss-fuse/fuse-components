@@ -24,6 +24,8 @@ import org.fusesource.camel.component.sap.util.RfcUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sap.conn.jco.JCoRepository;
+
 /**
  * An SAP producer performing a synchronous remote function call (sRFC) to an remote function module (RFM) in SAP. 
  * 
@@ -70,7 +72,8 @@ public class SapSynchronousRfcProducer extends DefaultProducer {
 				LOG.warn("Failed to log request", e);
 			}
 		}
-		Structure response = RfcUtil.executeFunction(getEndpoint().getDestination(), getEndpoint().getRfcName(), request);
+		JCoRepository repository = getEndpoint().getDestination().getRepository();
+		Structure response = RfcUtil.executeFunction(getEndpoint().getDestination(), getEndpoint().resolveNamespaceKey(repository), getEndpoint().getRfcName(), request);
 		if (LOG.isDebugEnabled()) {
 			LOG.debug("Response: " + (response == null ? response : RfcUtil.marshal(response)));
 		}

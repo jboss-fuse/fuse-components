@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 
 import com.sap.conn.jco.JCoDestination;
 import com.sap.conn.jco.JCoDestinationManager;
+import com.sap.conn.jco.JCoRepository;
 
 /**
  * Base class for SAP RFC (Remote Function Call) Endpoint types.
@@ -52,7 +53,10 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 	
 	@UriParam(name = "stateful", description = "When true, specifies that this endpoint will initiate an SAP stateful session", defaultValue = "false")
 	protected boolean stateful;
-	
+
+	@UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the request message it creates (and, for synchronous RFC calls, the response message) using the configured destination name, instead of the live SAP system identity reported by the connected JCo repository", defaultValue = "false")
+	protected boolean useDestinationNameForNamespace;
+
 	protected JCoDestination destination;
 	
 
@@ -106,8 +110,29 @@ public abstract class SapRfcDestinationEndpoint extends DefaultEndpoint {
 		this.stateful = stateful;
 	}
 
+	public boolean isUseDestinationNameForNamespace() {
+		return useDestinationNameForNamespace;
+	}
+
+	public void setUseDestinationNameForNamespace(boolean useDestinationNameForNamespace) {
+		this.useDestinationNameForNamespace = useDestinationNameForNamespace;
+	}
+
 	public Structure createRequest() throws Exception {
-		return RfcUtil.getRequest(getDestination().getRepository(), getRfcName());
+		JCoRepository repository = getDestination().getRepository();
+		return RfcUtil.getRequest(repository, resolveNamespaceKey(repository), getRfcName());
+	}
+
+	/**
+	 * Returns the value to namespace messages built from <code>repository</code>
+	 * with: the configured destination name if
+	 * {@link #isUseDestinationNameForNamespace()}, otherwise
+	 * <code>repository</code>'s own (live, JCo-reported) name. Used for both
+	 * the request this endpoint builds and, by producers, the response for
+	 * the same exchange -- see {@code SapSynchronousRfcProducer}.
+	 */
+	protected String resolveNamespaceKey(JCoRepository repository) {
+		return isUseDestinationNameForNamespace() ? getDestinationName() : repository.getName();
 	}
 
 	protected JCoDestination getDestination() {

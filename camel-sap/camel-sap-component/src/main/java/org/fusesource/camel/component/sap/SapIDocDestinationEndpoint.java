@@ -21,6 +21,7 @@ import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,8 +55,11 @@ public abstract class SapIDocDestinationEndpoint extends DefaultEndpoint {
 	
 	@UriPath(name = "destination", description = "Specifies the destination this endpoint sends an IDoc to") @Metadata(required = true)
     protected String destinationName;
-	
-    protected JCoDestination destination;
+
+	@UriParam(name = "useDestinationNameForNamespace", description = "When true, specifies that this endpoint namespaces the IDoc documents it creates using the configured destination name, instead of the live SAP system identity reported by the connected JCo IDoc repository", defaultValue = "false")
+	protected boolean useDestinationNameForNamespace;
+
+	protected JCoDestination destination;
 
 	public SapIDocDestinationEndpoint() {
 	}
@@ -113,6 +117,24 @@ public abstract class SapIDocDestinationEndpoint extends DefaultEndpoint {
 
 	public void setDestinationName(String destinationName) {
 		this.destinationName = destinationName;
+	}
+
+	public boolean isUseDestinationNameForNamespace() {
+		return useDestinationNameForNamespace;
+	}
+
+	public void setUseDestinationNameForNamespace(boolean useDestinationNameForNamespace) {
+		this.useDestinationNameForNamespace = useDestinationNameForNamespace;
+	}
+
+	/**
+	 * Returns the value to namespace IDoc documents built from
+	 * <code>repository</code> with: the configured destination name if
+	 * {@link #isUseDestinationNameForNamespace()}, otherwise
+	 * <code>repository</code>'s own (live, JCo-reported) name.
+	 */
+	protected String resolveNamespaceKey(IDocRepository repository) {
+		return isUseDestinationNameForNamespace() ? getDestinationName() : repository.getName();
 	}
 
 	protected IDocRepository getIDocRepository() throws Exception{

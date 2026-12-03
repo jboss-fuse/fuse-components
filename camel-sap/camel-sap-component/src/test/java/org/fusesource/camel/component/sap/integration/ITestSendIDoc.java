@@ -17,10 +17,15 @@
 package org.fusesource.camel.component.sap.integration;
 
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
+
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.spring.junit5.CamelSpringTestSupport;
 import org.fusesource.camel.component.sap.SapTransactionalIDocDestinationEndpoint;
 import org.fusesource.camel.component.sap.model.idoc.Document;
+import org.fusesource.camel.component.sap.model.idoc.IdocPackage;
 import org.fusesource.camel.component.sap.model.idoc.Segment;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
@@ -31,25 +36,67 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
  *
  */
 public class ITestSendIDoc extends CamelSpringTestSupport {
-	
+
 	@Test
 	public void testSendIDoc() throws Exception {
-		
+
         SapTransactionalIDocDestinationEndpoint endpoint = (SapTransactionalIDocDestinationEndpoint) context().getEndpoint("sap-idoc-destination:nplDest:FLCUSTOMER_CREATEFROMDATA01");
-        
+
         // Create document and initialize transmission parameters
         Document document = endpoint.createDocument();
+		populateDocument(document);
+
+        template.sendBody("direct:out", document);
+
+}
+
+	/**
+	 * Against a real SAP system, a document built by the opted-in
+	 * (useDestinationNameForNamespace=true) endpoint must be namespaced by the
+	 * configured destination name ("nplDest"), not the live system identity
+	 * JCo reports for it, and must still send successfully.
+	 */
+	@Test
+	public void testSendIDocWithConfiguredNamespace() throws Exception {
+
+        SapTransactionalIDocDestinationEndpoint defaultEndpoint = (SapTransactionalIDocDestinationEndpoint) context()
+                .getEndpoint("sap-idoc-destination:nplDest:FLCUSTOMER_CREATEFROMDATA01");
+        SapTransactionalIDocDestinationEndpoint configuredEndpoint = (SapTransactionalIDocDestinationEndpoint) context()
+                .getEndpoint("sap-idoc-destination:nplDest:FLCUSTOMER_CREATEFROMDATA01?useDestinationNameForNamespace=true");
+
+        // The live system identity isn't known ahead of time, so derive the
+        // expected configured namespace from the default one -- only the
+        // repository segment should differ, not the IDoc type/release segments
+        // (whatever real values the connected system reports for those).
+        String defaultNamespace = defaultEndpoint.createDocument().getRootSegment().eClass().getEPackage().getNsURI();
+        String repositorySegmentPrefix = IdocPackage.eNS_URI + "/";
+        String idocTypeSegmentsSuffix = defaultNamespace.substring(
+                defaultNamespace.indexOf('/', repositorySegmentPrefix.length()));
+        String configuredNamespace = repositorySegmentPrefix + "nplDest" + idocTypeSegmentsSuffix;
+        assertThat("the two namespaces under test must actually be different, or this test proves nothing",
+                configuredNamespace, is(not(defaultNamespace)));
+
+        Document document = configuredEndpoint.createDocument();
+		populateDocument(document);
+
+        assertThat("document must be namespaced by the configured destination name, not the live system identity",
+                document.getRootSegment().eClass().getEPackage().getNsURI(), is(configuredNamespace));
+
+        template.sendBody("direct:outConfigured", document);
+	}
+
+	private void populateDocument(Document document) {
 		document.setMessageType("FLCUSTOMER_CREATEFROMDATA");
 		document.setRecipientPartnerNumber("NPLCLNT002");
 		document.setRecipientPartnerType("LS");
 		document.setSenderPartnerNumber("JCOCLIENT");
 		document.setSenderPartnerType("LS");
-		
+
 		// Retrieve document segments.
 		Segment rootSegment = document.getRootSegment();
 		Segment headerSegment = rootSegment.getChildren("E1SCU_CRE").add();
 		Segment newCustomerSegment = headerSegment.getChildren("E1BPSCUNEW").add();
-		
+
 		// Fill in New Customer Info
 		newCustomerSegment.put("CUSTNAME", "Fred Flintstone");
 		newCustomerSegment.put("FORM", "Mr.");
@@ -62,11 +109,7 @@ public class ITestSendIDoc extends CamelSpringTestSupport {
 		newCustomerSegment.put("CUSTTYPE", "P");
 		newCustomerSegment.put("DISCOUNT", "005");
 		newCustomerSegment.put("LANGU", "E");
-		
-        
-        template.sendBody("direct:out", document);
-        
-}
+	}
 
 	@Override
     protected RouteBuilder createRouteBuilder() throws Exception {
@@ -74,6 +117,8 @@ public class ITestSendIDoc extends CamelSpringTestSupport {
             public void configure() {
                 from("direct:out")
                   .to("sap-idoc-destination:nplDest:FLCUSTOMER_CREATEFROMDATA01");
+                from("direct:outConfigured")
+                  .to("sap-idoc-destination:nplDest:FLCUSTOMER_CREATEFROMDATA01?useDestinationNameForNamespace=true");
             }
         };
     }
