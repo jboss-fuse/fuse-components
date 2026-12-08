@@ -25,6 +25,8 @@ public class SapQueuedIDocListDestinationEndpointConfigurer extends PropertyConf
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "usedestinationnamefornamespace":
+        case "useDestinationNameForNamespace": target.setUseDestinationNameForNamespace(property(camelContext, boolean.class, value)); return true;
         default: return false;
         }
     }
@@ -34,6 +36,8 @@ public class SapQueuedIDocListDestinationEndpointConfigurer extends PropertyConf
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "usedestinationnamefornamespace":
+        case "useDestinationNameForNamespace": return boolean.class;
         default: return null;
         }
     }
@@ -44,6 +48,8 @@ public class SapQueuedIDocListDestinationEndpointConfigurer extends PropertyConf
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "usedestinationnamefornamespace":
+        case "useDestinationNameForNamespace": return target.isUseDestinationNameForNamespace();
         default: return null;
         }
     }

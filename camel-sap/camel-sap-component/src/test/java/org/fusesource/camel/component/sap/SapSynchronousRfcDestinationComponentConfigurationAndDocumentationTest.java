@@ -35,13 +35,14 @@ public class SapSynchronousRfcDestinationComponentConfigurationAndDocumentationT
     @Test
     public void testComponentConfiguration() throws Exception {
         SapSynchronousRfcDestinationComponent comp = context.getComponent("sap-srfc-destination", SapSynchronousRfcDestinationComponent.class);
-        SapSynchronousRfcDestinationEndpoint endpoint = new SapSynchronousRfcDestinationEndpoint("sap-srfc-destination:destinationName:rfcName?stateful=true&transacted=false", comp);
+        SapSynchronousRfcDestinationEndpoint endpoint = new SapSynchronousRfcDestinationEndpoint("sap-srfc-destination:destinationName:rfcName?stateful=true&transacted=false&useDestinationNameForNamespace=true", comp);
         String fullEndpointUri = endpoint.getEndpointUri();
         URI uri = new URI(fullEndpointUri);
         Map<String, Object> parameters = URISupport.parseParameters(uri);
 
         assertEquals("true", parameters.get("stateful"));
         assertEquals("false", parameters.get("transacted"));
+        assertEquals("true", parameters.get("useDestinationNameForNamespace"));
 
     }
 
