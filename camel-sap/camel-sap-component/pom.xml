@@ -395,7 +395,7 @@
 				<jco.client.gwhost>10.0.15.218</jco.client.gwhost>
 				<jco.client.gwserv>3301</jco.client.gwserv>
 				<jco.client.user>DEVELOPER</jco.client.user>
-				<jco.client.passwd>R3dh4tsap</jco.client.passwd>
+				<jco.client.passwd>${env.SAP_JCO_CLIENT_PASSWORD}</jco.client.passwd>
 			</properties>
 			<build>
 				<testResources>
