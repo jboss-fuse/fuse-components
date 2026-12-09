@@ -24,13 +24,14 @@ public class SapQueuedRfcDestinationEndpointUriFactory extends org.apache.camel.
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(6);
+        Set<String> props = new HashSet<>(7);
         props.add("destination");
         props.add("lazyStartProducer");
         props.add("queue");
         props.add("rfc");
         props.add("stateful");
         props.add("transacted");
+        props.add("useDestinationNameForNamespace");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
         SECRET_PROPERTY_NAMES = Collections.emptySet();
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();

@@ -24,7 +24,7 @@ public class SapQueuedIDocListDestinationEndpointUriFactory extends org.apache.c
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(7);
+        Set<String> props = new HashSet<>(8);
         props.add("applicationRelease");
         props.add("destination");
         props.add("idocType");
@@ -32,6 +32,7 @@ public class SapQueuedIDocListDestinationEndpointUriFactory extends org.apache.c
         props.add("lazyStartProducer");
         props.add("queue");
         props.add("systemRelease");
+        props.add("useDestinationNameForNamespace");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
         SECRET_PROPERTY_NAMES = Collections.emptySet();
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
